@@ -31,7 +31,7 @@ public class ChamadosController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ChamadoResponseDto>>> Get()
     {
-
+    
         var chamados = await _chamadosService.GetAllAsync();
         var resposta = chamados.Select(ParaResponseDto).ToList();
 
@@ -43,7 +43,7 @@ public class ChamadosController : ControllerBase
     public async Task<ActionResult<ChamadoResponseDto>> GetById(int id)
     {
         var chamado = await _chamadosService.GetByIdAsync(id);
-       
+
         if (chamado == null)
         {
             return NotFound();

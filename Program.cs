@@ -1,6 +1,7 @@
 using HelpDesk.API.Services;
 using HelpDesk.API.Data;
 using Microsoft.EntityFrameworkCore;
+using HelpDesk.API.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,24 +18,7 @@ builder.Services.AddControllers();
 
 var app = builder.Build();
 
-app.UseExceptionHandler(errorApp =>
-{
-    errorApp.Run(async context =>
-    {
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        context.Response.ContentType = "application/json";
-
-        await context.Response.WriteAsJsonAsync(new
-        {
-            title = "Erro interno do servidor",
-            status = 500,
-            detail = "Ocorreu um erro inesperado."
-        });
-    });
-});
-
-
-
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseAuthorization();
 
