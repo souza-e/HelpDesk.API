@@ -1,5 +1,6 @@
 using HelpDesk.API.Models;
 using HelpDesk.API.Data;
+using HelpDesk.API.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.API.Services;
@@ -16,6 +17,44 @@ public class ChamadosService
 
 
     #region Service Methods
+
+
+// essa função é responsável por buscar os chamados de forma paginada, 
+// ou seja, ela retorna apenas uma parte dos registros de chamados 
+// com base na página solicitada e no tamanho da página.
+//  Ela utiliza o Entity Framework para consultar o banco de dados e 
+// retorna um objeto PaginacaoResponseDto<Chamado> 
+// contendo informações sobre a paginação e os registros de
+//  chamados correspondentes à página solicitada.
+    public async Task<PaginacaoResponseDto<Chamado>> GetPaginadoAsync(
+        int pagina,
+     int tamanhoPagina)
+    {
+        //
+        var query = _context.Chamados.AsQueryable();
+        // CountAsync conta quantos registro existe no banco (chamados)
+        var totalRegistros = await query.CountAsync();
+
+        var chamados = await query
+           .OrderBy(c => c.Id)// Ordena os registros pelo Id (ou qualquer outro critério desejado)
+           .Skip((pagina - 1) * tamanhoPagina)//pula os registros das páginas anteriores (2 - 1) * 10 = 10 registros pulados)
+           .Take(tamanhoPagina)// Define quantos registros serão retornados na página atual (10 registros)
+           .ToListAsync();
+
+        var totalPaginas = (int)Math.Ceiling(
+            (double)totalRegistros / tamanhoPagina
+
+            );
+
+            return new PaginacaoResponseDto<Chamado>
+            {
+                PaginaAtual = pagina,
+                TotalPaginas = totalPaginas,
+                TotalRegistros = totalRegistros,
+                Registros = chamados
+            };
+    }
+
     public async Task<List<Chamado>> GetAllAsync()
     {
 
@@ -33,7 +72,7 @@ public class ChamadosService
     public async Task<Chamado> CreateAsync(Chamado chamado)
     {
         _context.Chamados.Add(chamado);
-       await  _context.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return (chamado);
     }
@@ -43,7 +82,7 @@ public class ChamadosService
 
         if (chamadoExistente == null)
         {
-         
+
             return null;
         }
 

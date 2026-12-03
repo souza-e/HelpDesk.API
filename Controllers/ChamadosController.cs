@@ -28,10 +28,33 @@ public class ChamadosController : ControllerBase
 
 
     #region CRUD 
+
+    [HttpGet("paginado")]
+    public async Task<ActionResult<PaginacaoResponseDto<Chamado>>> GetPaginado(
+            int pagina = 1,
+            int tamanhoPagina = 10)
+    {
+
+        if (pagina < 1 || tamanhoPagina < 1 || tamanhoPagina > 100)
+            return BadRequest("parametros de paginação inválidos. A página deve ser maior que 0 e o tamanho da página deve estar entre 1 e 100.");
+
+        var resultado = await _chamadosService.GetPaginadoAsync(pagina, tamanhoPagina);
+
+        var resposta = new PaginacaoResponseDto<ChamadoResponseDto>
+        {
+            PaginaAtual = resultado.PaginaAtual,
+            TotalPaginas = resultado.TotalPaginas,
+            TotalRegistros = resultado.TotalRegistros,
+            Registros = resultado.Registros.Select(ParaResponseDto).ToList()
+        };
+        return Ok(resposta);
+
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ChamadoResponseDto>>> Get()
     {
-    
+
         var chamados = await _chamadosService.GetAllAsync();
         var resposta = chamados.Select(ParaResponseDto).ToList();
 
