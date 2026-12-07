@@ -28,11 +28,26 @@ public class ChamadosService
 //  chamados correspondentes à página solicitada.
     public async Task<PaginacaoResponseDto<Chamado>> GetPaginadoAsync(
         int pagina,
-     int tamanhoPagina)
+     int tamanhoPagina,
+     string? status,
+     string? prioridade
+     )
     {
         //
-        var query = _context.Chamados.AsQueryable();
-        // CountAsync conta quantos registro existe no banco (chamados)
+        var query = _context.Chamados.AsQueryable();// Cria uma consulta para buscar os chamados no banco de dados
+                                                    // CountAsync conta quantos registro existe no banco (chamados)
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            query = query.Where(c => c.Status == status);
+        }
+       
+       if (!string.IsNullOrWhiteSpace(prioridade))
+        {
+            query = query.Where(c => c.Prioridade == prioridade);
+        }
+       
+       
+       
         var totalRegistros = await query.CountAsync();
 
         var chamados = await query
@@ -44,7 +59,7 @@ public class ChamadosService
         var totalPaginas = (int)Math.Ceiling(
             (double)totalRegistros / tamanhoPagina
 
-            );
+            );// Calcula o total de páginas com base no total de registros e no tamanho da página
 
             return new PaginacaoResponseDto<Chamado>
             {

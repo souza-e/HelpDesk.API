@@ -32,13 +32,35 @@ public class ChamadosController : ControllerBase
     [HttpGet("paginado")]
     public async Task<ActionResult<PaginacaoResponseDto<Chamado>>> GetPaginado(
             int pagina = 1,
-            int tamanhoPagina = 10)
+            int tamanhoPagina = 10,
+            string? status = null,
+            string? prioridade = null)
     {
+        if (!string.IsNullOrWhiteSpace(status) &&
+            status != "Aberto" &&
+            status != "Em Andamento" &&
+            status != "Fechado")
+        {
+            return BadRequest("Status inválido. Use: Aberto, Em Andamento ou Fechado.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(prioridade) &&
+            prioridade != "Baixa" &&
+            prioridade != "Média" &&
+            prioridade != "Alta")
+        {
+            return BadRequest("Prioridade inválida. Use: Baixa, Média ou Alta.");
+        }
+
 
         if (pagina < 1 || tamanhoPagina < 1 || tamanhoPagina > 100)
             return BadRequest("parametros de paginação inválidos. A página deve ser maior que 0 e o tamanho da página deve estar entre 1 e 100.");
 
-        var resultado = await _chamadosService.GetPaginadoAsync(pagina, tamanhoPagina);
+        var resultado = await _chamadosService.GetPaginadoAsync(
+            pagina,
+            tamanhoPagina,
+            status,
+            prioridade);
 
         var resposta = new PaginacaoResponseDto<ChamadoResponseDto>
         {
